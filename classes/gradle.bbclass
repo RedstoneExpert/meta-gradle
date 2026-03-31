@@ -2,9 +2,12 @@ GRADLE_CACHE_DIR ?= "${DL_DIR}/gradle-cache"
 DEPENDS:append = " openjdk-21-jdk-native"
 
 GRADLE_INIT_SCRIPT_NAME = "yocto-deps.init.gradle.kts"
-GRADLE_INIT_SCRIPT = "${GRADLE_LAYER_DIR}/files/${GRADLE_INIT_SCRIPT_NAME}"
 
 SL_MERGE_DEST = "${datadir}/javaSL"
+
+FILESEXTRAPATHS:prepend := "${GRADLE_LAYER_DIR}/files:"
+
+SRC_URI:append = " file://${GRADLE_INIT_SCRIPT_NAME}"
 
 gradle_do_sync() {
     export JAVA_HOME="${STAGING_LIBDIR_NATIVE}/jvm/openjdk-21-jdk-native"
@@ -15,7 +18,7 @@ gradle_do_sync() {
 
         cd ${S}
 
-        ${S}/gradlew --no-daemon -I ${GRADLE_INIT_SCRIPT} copyDependencies
+        ${S}/gradlew --no-daemon -I ${UNPACKDIR}/${GRADLE_INIT_SCRIPT_NAME} copyDependencies
         ${S}/gradlew --no-daemon --dry-run build
     fi
 }
@@ -29,7 +32,7 @@ gradle_do_compile() {
 
         cd ${S}
 
-        ${S}/gradlew --no-daemon --offline -I ${GRADLE_INIT_SCRIPT} jar
+        ${S}/gradlew --no-daemon --offline -I ${UNPACKDIR}/${GRADLE_INIT_SCRIPT_NAME} jar
     fi
 }
 

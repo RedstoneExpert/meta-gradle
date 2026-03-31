@@ -18,8 +18,17 @@ gradle_do_sync() {
 
         cd ${S}
 
-        ${S}/gradlew --no-daemon -I ${UNPACKDIR}/${GRADLE_INIT_SCRIPT_NAME} copyDependencies
-        ${S}/gradlew --no-daemon --dry-run build
+        mv ${S}/src ${S}/srcTempDest
+
+        mkdir -p ${S}/src/main/kotlin
+
+        echo "class Dummy" > ${S}/src/main/kotlin/Dummy.kt
+
+        ${S}/gradlew --no-daemon -I ${UNPACKDIR}/${GRADLE_INIT_SCRIPT_NAME} copyDependencies jar
+
+        rm -rf ${S}/src
+
+        mv ${S}/srcTempDest ${S}/src
     fi
 }
 

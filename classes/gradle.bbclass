@@ -69,7 +69,7 @@ pkg_postinst:${PN}() {
 
 FILES:${PN} += "${SL_MERGE_DEST}"
 
-addtask do_sync after do_patch before do_configure
+addtask do_sync after do_patch do_prepare_recipe_sysroot before do_configure
 
 do_sync[network] = "1"
 do_compile[network] = "1"
